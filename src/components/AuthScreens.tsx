@@ -302,6 +302,17 @@ export function AuthScreens({
                   Google
                 </button>
               </div>
+              <p className="pt-2 text-center text-[10px] font-semibold text-[#14213D]/80">
+                Dengan lanjut, kamu menyetujui{" "}
+                <a href="/privacy" className="underline hover:text-[#000000]">
+                  Kebijakan Privasi
+                </a>{" "}
+                &amp;{" "}
+                <a href="/terms" className="underline hover:text-[#000000]">
+                  Ketentuan
+                </a>
+                .
+              </p>
             </form>
           </div>
         </div>

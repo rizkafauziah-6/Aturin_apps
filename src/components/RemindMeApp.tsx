@@ -175,12 +175,19 @@ export function RemindMeApp() {
   const [gpsLoading, setGpsLoading] = useState(false);
   const [syncingTaskId, setSyncingTaskId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [lastDeletedTask, setLastDeletedTask] = useState<TaskItem | null>(null);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
     setTimeout(() => {
-      setToast((prev) => (prev === msg ? null : prev));
-    }, 3200);
+      setToast((prev) => {
+        if (prev === msg) {
+          setLastDeletedTask(null);
+          return null;
+        }
+        return prev;
+      });
+    }, 4000);
   }, []);
 
   // Load persisted state
@@ -852,8 +859,21 @@ export function RemindMeApp() {
   };
 
   const handleDeleteTask = (id: string) => {
+    const target = tasks.find((t) => t.id === id) || null;
+    setLastDeletedTask(target);
     setTasks((prev) => prev.filter((t) => t.id !== id));
     showToast("Tugas dihapus.");
+  };
+
+  const handleUndoDelete = () => {
+    if (!lastDeletedTask) return;
+    setTasks((prev) => {
+      if (prev.some((t) => t.id === lastDeletedTask.id)) return prev;
+      return [...prev, lastDeletedTask];
+    });
+    setLastDeletedTask(null);
+    setToast("Tugas dikembalikan.");
+    setTimeout(() => setToast(null), 2200);
   };
 
   const handleCompleteSession = (
@@ -1096,11 +1116,20 @@ export function RemindMeApp() {
     <div className="min-h-screen flex bg-transparent text-[#14213D]">
       {previewUrl && <audio ref={previewAudioRef} src={previewUrl} loop />}
 
-      {/* Toast */}
+      {/* Toast + Undo hapus tugas */}
       {toast && (
-        <div className="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-[60] rounded-xl bg-[#14213D] text-[#FFFFFF] border border-[#FCA311]/40 px-4 py-2.5 text-xs font-bold shadow-lg flex items-center gap-2 whitespace-nowrap">
+        <div className="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-[60] rounded-xl bg-[#14213D] text-[#FFFFFF] border border-[#FCA311]/40 px-4 py-2.5 text-xs font-bold shadow-lg flex items-center gap-2.5 whitespace-nowrap">
           <Sparkles className="h-3.5 w-3.5 text-[#FCA311]" />
-          {toast}
+          <span>{toast}</span>
+          {lastDeletedTask && (
+            <button
+              type="button"
+              onClick={handleUndoDelete}
+              className="rounded-lg bg-[#FCA311] px-2.5 py-0.5 text-[11px] font-extrabold text-[#14213D] hover:bg-[#E08E05] transition cursor-pointer"
+            >
+              Urungkan
+            </button>
+          )}
         </div>
       )}
 
@@ -2165,37 +2194,37 @@ export function RemindMeApp() {
                 </p>
                 <div>
                   <label className="block text-sm font-extrabold text-[#14213D] mb-1.5">
-                    Gimana harimu?
+                    Gimana harimu hari ini?
                   </label>
                   <textarea
                     rows={4}
                     value={jDay}
                     onChange={(e) => setJDay(e.target.value)}
-                    placeholder="Nggak harus rapi, tulis aja"
+                    placeholder="Cerita aja, hari ini ada apa?"
                     className="w-full rounded-xl border border-[#D8DDE6] p-3.5 text-sm text-[#14213D] outline-none focus:border-[#14213D] resize-none"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-extrabold text-[#14213D] mb-1.5">
-                    Apa yang kamu syukuri?
+                    Apa yang bikin kamu bersyukur hari ini?
                   </label>
                   <textarea
                     rows={2}
                     value={jGrateful}
                     onChange={(e) => setJGrateful(e.target.value)}
-                    placeholder="Nggak harus rapi, tulis aja"
+                    placeholder="Hal kecil juga boleh, lho..."
                     className="w-full rounded-xl border border-[#D8DDE6] p-3.5 text-sm text-[#14213D] outline-none focus:border-[#14213D] resize-none"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-extrabold text-[#14213D] mb-1.5">
-                    Satu hal yang mau kamu perbaiki
+                    Apa yang ingin kamu lakukan lebih baik besok?
                   </label>
                   <textarea
                     rows={2}
                     value={jImprove}
                     onChange={(e) => setJImprove(e.target.value)}
-                    placeholder="Nggak harus rapi, tulis aja"
+                    placeholder="Nggak harus hal besar, tulis aja..."
                     className="w-full rounded-xl border border-[#D8DDE6] p-3.5 text-sm text-[#14213D] outline-none focus:border-[#14213D] resize-none"
                   />
                 </div>
@@ -2578,9 +2607,20 @@ export function RemindMeApp() {
         </div>
 
         {/* Footer Signature */}
-        <footer className="mt-10 pt-4 text-center text-xs font-medium text-[#5A657A]">
-          <span className="font-bold text-[#14213D]">Aulia&rsquo;s sign</span> ·
-          semoga bermanfaat buat harimu.
+        <footer className="mt-10 pt-4 text-center text-xs font-medium text-[#5A657A] space-y-1.5">
+          <div>
+            <span className="font-bold text-[#14213D]">Aulia&rsquo;s sign</span>{" "}
+            · semoga bermanfaat buat harimu.
+          </div>
+          <div className="flex items-center justify-center gap-3 text-[11px]">
+            <a href="/privacy" className="hover:text-[#14213D] underline">
+              Kebijakan Privasi
+            </a>
+            <span>·</span>
+            <a href="/terms" className="hover:text-[#14213D] underline">
+              Ketentuan Layanan
+            </a>
+          </div>
         </footer>
       </div>
 
