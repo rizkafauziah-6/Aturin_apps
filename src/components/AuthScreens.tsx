@@ -135,9 +135,13 @@ export function AuthScreens({
               focus<span className="text-[#FCA311]">?</span>
             </h1>
             <p className="mt-3.5 text-sm sm:text-[15px] leading-relaxed text-[#4A5568] max-w-[300px]">
-              Biarkan {" "}
+              Biarkan{" "}
               <span className="font-extrabold text-[#14213D]">Arin</span> bantu
               atur kegiatanmu agar shalatmu tepat waktu.
+            </p>
+            <p className="mt-2 text-[11px] leading-relaxed text-[#5A657A] max-w-[300px]">
+              Aturin adalah aplikasi to-do list harian dengan timer fokus,
+              jurnal, jadwal salat, dan sinkronisasi Google Calendar.
             </p>
 
             <div className="mt-7 flex flex-col gap-3 max-w-[280px]">
