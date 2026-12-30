@@ -111,10 +111,10 @@ export default function PrivacyPolicyPage() {
               . Untuk permintaan penghapusan data akun, silakan hubungi pengembang
               melalui email:{" "}
               <a
-                href="mailto:fauziahrizka06@gmail.com"
+                href="mailto:aturinbyarin@gmail.com"
                 className="font-bold text-[#14213D] underline"
               >
-                fauziahrizka06@gmail.com
+                aturinbyarin@gmail.com
               </a>
               .
             </p>

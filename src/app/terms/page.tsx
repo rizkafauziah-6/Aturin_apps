@@ -67,10 +67,10 @@ export default function TermsPage() {
               Fitur dan ketentuan ini dapat diperbarui sewaktu-waktu demi
               meningkatkan kenyamanan pengguna. Pertanyaan dapat dikirim ke{" "}
               <a
-                href="mailto:fauziahrizka06@gmail.com"
+                href="mailto:aturinbyarin@gmail.com"
                 className="font-bold text-[#14213D] underline"
               >
-                fauziahrizka06@gmail.com
+                aturinbyarin@gmail.com
               </a>
               .
             </p>
