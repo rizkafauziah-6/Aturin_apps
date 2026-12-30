@@ -19,6 +19,7 @@ export function AuthScreens({
   onDemoLogin,
   onAuthenticated,
 }: AuthScreensProps) {
+  const [mobileStep, setMobileStep] = useState<"welcome" | "form">("welcome");
   const [mode, setMode] = useState<"signup" | "login">("signup");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -118,8 +119,12 @@ export function AuthScreens({
     <div className="min-h-screen w-full flex items-center justify-center p-4 sm:p-8 bg-[#F4F6F9]">
       {/* Satu card split simetris & bersih */}
       <div className="w-full max-w-[920px] grid grid-cols-1 md:grid-cols-2 items-stretch overflow-hidden rounded-[28px] border border-[#E5E7EB] shadow-xl bg-[#FFFFFF]">
-        {/* SISI KIRI: Putih + Pola 3 Lingkaran (Gold, Black, Navy) + Lengkung Navy + Arin */}
-        <div className="relative flex flex-col justify-between overflow-hidden bg-[#FFFFFF] min-h-[560px] md:min-h-[650px]">
+        {/* SISI KIRI: Welcome + Arin besar mengintip di bawah */}
+        <div
+          className={`relative flex-col justify-between overflow-hidden bg-[#FFFFFF] min-h-[560px] md:min-h-[650px] ${
+            mobileStep === "welcome" ? "flex" : "hidden md:flex"
+          }`}
+        >
           {/* Pola 3 lingkaran organik persis referensi lama */}
           <div className="relative h-36 w-full shrink-0">
             <div className="pointer-events-none absolute -top-14 -left-12 h-44 w-44 rounded-full bg-[#FCA311]" />
@@ -149,6 +154,7 @@ export function AuthScreens({
                 type="button"
                 onClick={() => {
                   setMode("signup");
+                  setMobileStep("form");
                   setError(null);
                   setMessage(null);
                 }}
@@ -160,6 +166,7 @@ export function AuthScreens({
                 type="button"
                 onClick={() => {
                   setMode("login");
+                  setMobileStep("form");
                   setError(null);
                   setMessage(null);
                 }}
@@ -182,18 +189,27 @@ export function AuthScreens({
         </div>
 
         {/* SISI KANAN: Latar Penuh Gold (#FCA311) + Arin Besar Mengedip + Form dengan Icon */}
-        <div className="relative flex flex-col justify-between overflow-hidden bg-[#FCA311] min-h-[580px] md:min-h-[650px] px-8 sm:px-10 py-8">
-          {/* Arin besar mengedip di atas */}
-          <div className="flex flex-col items-center justify-center shrink-0">
-            <Mascot
-              variant="peek-wink"
-              size={255}
-              className="-mb-3"
-            />
+        <div
+          className={`relative flex-col justify-between overflow-hidden bg-[#FCA311] min-h-[580px] md:min-h-[650px] px-7 sm:px-10 py-7 ${
+            mobileStep === "form" ? "flex" : "hidden md:flex"
+          }`}
+        >
+          {/* Tombol kembali khusus tampilan HP */}
+          <button
+            type="button"
+            onClick={() => setMobileStep("welcome")}
+            className="md:hidden self-start mb-1 rounded-full bg-[#000000]/10 px-3 py-1 text-xs font-extrabold text-[#14213D] cursor-pointer"
+          >
+            ← Kembali
+          </button>
+
+          {/* Arin besar mengedip di atas (jarak rapi, tidak menabrak tab) */}
+          <div className="flex flex-col items-center justify-center shrink-0 mb-2">
+            <Mascot variant="peek-wink" size={220} />
           </div>
 
           {/* Form dengan ikon di dalam input */}
-          <div className="relative z-10 flex-1 flex flex-col justify-center mt-2">
+          <div className="relative z-10 flex-1 flex flex-col justify-center">
             {/* Tab Daftar | Masuk */}
             <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-[#000000]/12 p-1 mb-4">
               <button
