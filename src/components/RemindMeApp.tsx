@@ -29,12 +29,6 @@ import {
   timeToMinutes,
 } from "@/lib/prayer-times";
 import { parseNaturalTaskInput } from "@/lib/task-parser";
-import {
-  createSeedNotes,
-  createSeedParkingLot,
-  createSeedSessions,
-  createSeedTasks,
-} from "@/lib/demo-data";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { AuthScreens } from "./AuthScreens";
 import { Mascot } from "./Mascot";
@@ -78,11 +72,11 @@ type AppPage =
 
 const STORAGE_KEYS = {
   demoSession: "aturin_demo_session_v1",
-  tasks: "aturin_tasks_v1",
-  sessions: "aturin_sessions_v1",
-  parking: "aturin_parking_v1",
-  notes: "aturin_notes_v1",
-  reflections: "aturin_reflections_v1",
+  tasks: "aturin_tasks_v2",
+  sessions: "aturin_sessions_v2",
+  parking: "aturin_parking_v2",
+  notes: "aturin_notes_v2",
+  reflections: "aturin_reflections_v2",
   settings: "aturin_settings_v1",
 };
 
@@ -209,21 +203,13 @@ export function RemindMeApp() {
 
         const initialTasks = savedTasks
           ? (JSON.parse(savedTasks) as TaskItem[])
-          : createSeedTasks(getTodayISO());
+          : [];
         setTasks(initialTasks);
         if (initialTasks[0]) setFocusedTaskId(initialTasks[0].id);
 
-        setSessions(
-          savedSessions
-            ? JSON.parse(savedSessions)
-            : createSeedSessions(getTodayISO())
-        );
-        setParkingLot(
-          savedParking ? JSON.parse(savedParking) : createSeedParkingLot()
-        );
-        setNotes(
-          savedNotes ? JSON.parse(savedNotes) : createSeedNotes(getTodayISO())
-        );
+        setSessions(savedSessions ? JSON.parse(savedSessions) : []);
+        setParkingLot(savedParking ? JSON.parse(savedParking) : []);
+        setNotes(savedNotes ? JSON.parse(savedNotes) : []);
         if (savedRefl) setReflections(JSON.parse(savedRefl));
 
         if (isSupabaseConfigured()) {
@@ -255,10 +241,10 @@ export function RemindMeApp() {
         const savedDemo = localStorage.getItem(STORAGE_KEYS.demoSession);
         if (savedDemo) setUser(JSON.parse(savedDemo));
       } catch {
-        setTasks(createSeedTasks(getTodayISO()));
-        setSessions(createSeedSessions(getTodayISO()));
-        setParkingLot(createSeedParkingLot());
-        setNotes(createSeedNotes(getTodayISO()));
+        setTasks([]);
+        setSessions([]);
+        setParkingLot([]);
+        setNotes([]);
       } finally {
         setHydrated(true);
       }
