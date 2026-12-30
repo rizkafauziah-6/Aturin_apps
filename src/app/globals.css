@@ -12,73 +12,38 @@
   --navy: #14213d;
   --black: #000000;
 
-  /* Default: Siang (putih bersih cerah) */
-  --bg-page: #ffffff;
-  --bg-gradient: linear-gradient(180deg, #ffffff 0%, #f7f7f7 100%);
+  /* Default: Siang */
+  --bg-page: #f5f6f9;
+  --bg-gradient: linear-gradient(180deg, #f7f8fa 0%, #ffffff 100%);
   --bg-surface: #ffffff;
-  --bg-surface-muted: #f2f2f2;
+  --bg-surface-muted: #f1f3f6;
   --text-primary: #14213d;
-  --text-secondary: #526079;
-  --border-subtle: rgba(20, 33, 61, 0.1);
-  --blob-a: #fca311;
-  --blob-b: #e5e5e5;
-  --blob-c: #14213d;
+  --text-secondary: #5a657a;
+  --border-subtle: #e5e7eb;
 }
 
-/* Subuh: sejuk fajar kebiruan lembut */
+/* Subuh: sejuk fajar biru lembut */
 [data-time-theme="subuh"] {
-  --bg-page: #edf3ff;
-  --bg-gradient: linear-gradient(180deg, #e6efff 0%, #f7faff 65%, #ffffff 100%);
-  --bg-surface: #ffffff;
-  --bg-surface-muted: #e8eef9;
-  --text-primary: #14213d;
-  --text-secondary: #4a5b7a;
-  --border-subtle: rgba(20, 33, 61, 0.12);
-  --blob-a: #9cb8f5;
-  --blob-b: #fca311;
-  --blob-c: #14213d;
+  --bg-page: #dde8fb;
+  --bg-gradient: linear-gradient(180deg, #d4e3fc 0%, #eef4ff 65%, #f8fbff 100%);
 }
 
-/* Siang: putih bersih & segar */
+/* Siang: putih bersih cerah */
 [data-time-theme="siang"] {
-  --bg-page: #ffffff;
-  --bg-gradient: linear-gradient(180deg, #ffffff 0%, #f6f6f6 100%);
-  --bg-surface: #ffffff;
-  --bg-surface-muted: #f2f2f2;
-  --text-primary: #000000;
-  --text-secondary: #526079;
-  --border-subtle: rgba(20, 33, 61, 0.1);
-  --blob-a: #fca311;
-  --blob-b: #e5e5e5;
-  --blob-c: #14213d;
+  --bg-page: #f5f6f9;
+  --bg-gradient: linear-gradient(180deg, #f7f8fa 0%, #ffffff 100%);
 }
 
-/* Maghrib: hangat senja keemasan lembut */
+/* Maghrib: senja keemasan hangat */
 [data-time-theme="maghrib"] {
-  --bg-page: #fff1da;
-  --bg-gradient: linear-gradient(180deg, #ffe6be 0%, #fff4e3 55%, #fffaf2 100%);
-  --bg-surface: #ffffff;
-  --bg-surface-muted: #f9ebd4;
-  --text-primary: #14213d;
-  --text-secondary: #63513a;
-  --border-subtle: rgba(20, 33, 61, 0.12);
-  --blob-a: #fca311;
-  --blob-b: #ffd28c;
-  --blob-c: #14213d;
+  --bg-page: #ffe5be;
+  --bg-gradient: linear-gradient(180deg, #ffdba6 0%, #fff1d9 60%, #fffaf2 100%);
 }
 
-/* Malam: twilight slate lembut — jelas berbeda dari siang, tetap nyaman & tidak hitam pekat */
+/* Malam: twilight biru-abu tenang (jelas berbeda, tetap nyaman dibaca) */
 [data-time-theme="malam"] {
-  --bg-page: #e3e8f2;
-  --bg-gradient: linear-gradient(180deg, #d7deed 0%, #e7ecf5 55%, #f0f3f9 100%);
-  --bg-surface: #ffffff;
-  --bg-surface-muted: #e6eaf2;
-  --text-primary: #14213d;
-  --text-secondary: #435069;
-  --border-subtle: rgba(20, 33, 61, 0.15);
-  --blob-a: #14213d;
-  --blob-b: #fca311;
-  --blob-c: #000000;
+  --bg-page: #cfd8e8;
+  --bg-gradient: linear-gradient(180deg, #c4cfe3 0%, #dce3ef 60%, #ebeff6 100%);
 }
 
 * {
@@ -95,7 +60,7 @@ body {
   background-attachment: fixed;
   color: var(--text-primary);
   font-family: var(--font-display);
-  transition: background-color 0.45s ease, color 0.35s ease;
+  transition: background-color 0.4s ease;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -111,7 +76,7 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(20, 33, 61, 0.22);
+  background: rgba(20, 33, 61, 0.2);
   border-radius: 9999px;
 }
 
@@ -121,26 +86,10 @@ body {
     transform: translateY(0px);
   }
   50% {
-    transform: translateY(-6px);
-  }
-}
-
-@keyframes eye-blink {
-  0%,
-  92%,
-  100% {
-    transform: scaleY(1);
-  }
-  96% {
-    transform: scaleY(0.1);
+    transform: translateY(-5px);
   }
 }
 
 .animate-float {
-  animation: gentle-float 4.2s ease-in-out infinite;
-}
-
-.mascot-blink {
-  transform-origin: center;
-  animation: eye-blink 5.5s ease-in-out infinite;
+  animation: gentle-float 4s ease-in-out infinite;
 }

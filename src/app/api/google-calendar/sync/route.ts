@@ -57,19 +57,23 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const startDateTime = new Date(
-      `${data.scheduledDate}T${data.startTime}:00`
-    );
-    const endDateTime = new Date(
-      startDateTime.getTime() + data.durationMinutes * 60 * 1000
-    );
+    // Hitung start & end tanpa bergantung pada timezone server (aman di Vercel UTC!)
+    const [sy, sm, sd] = data.scheduledDate.split("-").map(Number);
+    const [sh, smin] = data.startTime.split(":").map(Number);
+    const pad = (n: number) => String(n).padStart(2, "0");
 
-    const toLocalISO = (d: Date) => {
-      const pad = (n: number) => String(n).padStart(2, "0");
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(
-        d.getDate()
-      )}T${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
-    };
+    const startLocalISO = `${sy}-${pad(sm)}-${pad(sd)}T${pad(sh)}:${pad(
+      smin
+    )}:00`;
+
+    const endUTC = new Date(
+      Date.UTC(sy, sm - 1, sd, sh, smin + data.durationMinutes, 0)
+    );
+    const endLocalISO = `${endUTC.getUTCFullYear()}-${pad(
+      endUTC.getUTCMonth() + 1
+    )}-${pad(endUTC.getUTCDate())}T${pad(endUTC.getUTCHours())}:${pad(
+      endUTC.getUTCMinutes()
+    )}:00`;
 
     const descriptionParts = [
       data.notes || "",
@@ -81,11 +85,11 @@ export async function POST(request: NextRequest) {
       summary: data.title,
       description: descriptionParts.join("\n\n"),
       start: {
-        dateTime: toLocalISO(startDateTime),
+        dateTime: startLocalISO,
         timeZone: data.timezone,
       },
       end: {
-        dateTime: toLocalISO(endDateTime),
+        dateTime: endLocalISO,
         timeZone: data.timezone,
       },
       reminders: {

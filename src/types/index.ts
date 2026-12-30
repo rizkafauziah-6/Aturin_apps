@@ -69,9 +69,21 @@ export interface PersonalNote {
   content: string;
   mood: NoteMood;
   tag?: string;
+  /** Prompt Jurnal opsional (sesuai desain baru) */
+  grateful?: string;
+  improve?: string;
   noteDate: string; // YYYY-MM-DD
   createdAt: string;
   updatedAt: string;
+}
+
+export interface MuhasabahReflection {
+  id: string;
+  weekStart: string; // YYYY-MM-DD
+  wentWell: string;
+  toImprove: string;
+  nextIntention: string;
+  createdAt: string;
 }
 
 export interface UserSettings {

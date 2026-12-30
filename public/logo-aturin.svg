@@ -1,0 +1,21 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="512" height="512" rx="112" fill="#FCA311"/>
+  <!-- Lonceng / telinga putih -->
+  <circle cx="144" cy="146" r="52" fill="#FFFFFF"/>
+  <circle cx="368" cy="146" r="52" fill="#FFFFFF"/>
+  <!-- Kaki jam weker -->
+  <path d="M164 388L128 434" stroke="#14213D" stroke-width="24" stroke-linecap="round"/>
+  <path d="M348 388L384 434" stroke="#14213D" stroke-width="24" stroke-linecap="round"/>
+  <!-- Lingkaran badan jam -->
+  <circle cx="256" cy="268" r="144" fill="#FFFFFF" stroke="#14213D" stroke-width="24"/>
+  <!-- Jarum jam emas -->
+  <path d="M256 158V198H290" stroke="#FCA311" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Pipi merona -->
+  <circle cx="176" cy="296" r="18" fill="#FF927B"/>
+  <circle cx="336" cy="296" r="18" fill="#FF927B"/>
+  <!-- Mata senyum -->
+  <path d="M180 274C194 246 218 246 232 274" stroke="#14213D" stroke-width="18" stroke-linecap="round"/>
+  <path d="M280 274C294 246 318 246 332 274" stroke="#14213D" stroke-width="18" stroke-linecap="round"/>
+  <!-- Senyum hangat -->
+  <path d="M216 314C236 342 276 342 296 314" stroke="#14213D" stroke-width="18" stroke-linecap="round"/>
+</svg>

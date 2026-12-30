@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useId } from "react";
+import React from "react";
 
 export type MascotMood = "idle" | "focus" | "happy" | "prayer" | "peek";
 
@@ -8,339 +8,275 @@ interface MascotProps {
   mood?: MascotMood;
   className?: string;
   size?: number;
-  variant?: "head" | "face-only";
+  variant?: "head" | "face-only" | "peek-smile" | "peek-wink";
+  /** Gunakan "white" saat diletakkan di atas latar emas (#FCA311) */
+  earTone?: "gold" | "white";
 }
 
 /**
- * Maskot SVG orisinal Aturin — robot pendamping minimalis serba putih
- * dengan gradasi 3D lembut, mata bulat terhubung garis tipis, dan aksen emas.
+ * Maskot resmi Aturin: Arin (jam weker ceria)
+ * Mendukung pose normal dan pose mengintip (peek-smile & peek-wink) dengan tangan mungil.
  */
 export function Mascot({
   mood = "idle",
   className = "",
-  size = 180,
+  size = 120,
   variant = "head",
+  earTone = "gold",
 }: MascotProps) {
-  const uid = useId().replace(/:/g, "");
+  if (variant === "peek-smile" || variant === "peek-wink") {
+    const isWink = variant === "peek-wink";
+    return (
+      <svg
+        width={size}
+        height={Math.round(size * 0.72)}
+        viewBox="0 0 220 158"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className={className}
+        aria-label="Arin mengintip"
+      >
+        {/* Garis ceria kecil di samping */}
+        <path
+          d={isWink ? "M34 52L18 42M30 70L14 68" : "M24 64L10 54M30 82L15 80"}
+          stroke="#14213D"
+          strokeWidth="5.5"
+          strokeLinecap="round"
+        />
+        <path
+          d={
+            isWink
+              ? "M186 52L202 42M190 70L206 68"
+              : "M196 64L210 54M190 82L205 80"
+          }
+          stroke="#FCA311"
+          strokeWidth="5.5"
+          strokeLinecap="round"
+        />
+
+        {/* Telinga/lonceng kiri & kanan (garis navy tipis lembut) */}
+        <circle
+          cx="66"
+          cy="48"
+          r="20"
+          fill="#FFFFFF"
+          stroke="#14213D"
+          strokeWidth="3.5"
+        />
+        <circle
+          cx="154"
+          cy="48"
+          r="20"
+          fill="#FFFFFF"
+          stroke="#14213D"
+          strokeWidth="3.5"
+        />
+
+        {/* Kepala bulat besar Arin */}
+        <circle
+          cx="110"
+          cy="104"
+          r="62"
+          fill="#FFFFFF"
+          stroke="#14213D"
+          strokeWidth="7.5"
+        />
+
+        {/* Jarum jam emas di dahi */}
+        <path
+          d="M110 58V74H122"
+          stroke="#FCA311"
+          strokeWidth="7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+
+        {/* Pipi merona */}
+        <circle cx="72" cy="116" r="9.5" fill="#FF9C8A" />
+        <circle cx="148" cy="116" r="9.5" fill="#FF9C8A" />
+
+        {/* Mata & mulut */}
+        {isWink ? (
+          <g>
+            {/* Mata kiri melengkung senang */}
+            <path
+              d="M74 103C80 90 92 90 98 103"
+              stroke="#14213D"
+              strokeWidth="6.5"
+              strokeLinecap="round"
+            />
+            {/* Mata kanan mengedip > */}
+            <path
+              d="M142 92L126 100L142 108"
+              stroke="#14213D"
+              strokeWidth="6.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            {/* Mulut tertawa terbuka */}
+            <path
+              d="M96 113C99 130 121 130 124 113H96Z"
+              fill="#14213D"
+            />
+            <path
+              d="M101 124C106 121 114 121 119 124C116 128 104 128 101 124Z"
+              fill="#FF7D6B"
+            />
+          </g>
+        ) : (
+          <g>
+            {/* Dua mata senyum ^^ */}
+            <path
+              d="M74 106C80 93 92 93 98 106"
+              stroke="#14213D"
+              strokeWidth="6.5"
+              strokeLinecap="round"
+            />
+            <path
+              d="M122 106C128 93 140 93 146 106"
+              stroke="#14213D"
+              strokeWidth="6.5"
+              strokeLinecap="round"
+            />
+            {/* Senyum hangat */}
+            <path
+              d="M95 117C102 128 118 128 125 117"
+              stroke="#14213D"
+              strokeWidth="6.5"
+              strokeLinecap="round"
+            />
+          </g>
+        )}
+
+        {/* Tangan mungil bertumpu di tepi bawah */}
+        <ellipse
+          cx="52"
+          cy="142"
+          rx="18"
+          ry="13"
+          transform="rotate(-14 52 142)"
+          fill="#14213D"
+        />
+        <ellipse
+          cx="168"
+          cy="142"
+          rx="18"
+          ry="13"
+          transform="rotate(14 168 142)"
+          fill="#14213D"
+        />
+      </svg>
+    );
+  }
+
   const isFocus = mood === "focus";
-  const isHappy = mood === "happy";
   const isPrayer = mood === "prayer";
-  const isIdle = mood === "idle";
-
-  const headGradId = `at-head-${uid}`;
-  const bodyGradId = `at-body-${uid}`;
-  const armGradId = `at-arm-${uid}`;
-  const shadowId = `at-shadow-${uid}`;
-  const glowId = `at-glow-${uid}`;
-
-  const height =
-    variant === "head" ? Math.round(size * 0.78) : Math.round(size * 0.68);
-  const viewBox =
-    variant === "head" ? "0 0 260 202" : "52 18 156 106";
+  const bellFill = earTone === "white" ? "#FFFFFF" : "#FCA311";
 
   return (
     <svg
       width={size}
-      height={height}
-      viewBox={viewBox}
+      height={size}
+      viewBox="0 0 120 120"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
-      aria-label="Maskot Aturin"
+      aria-label="Arin - Maskot Aturin"
     >
-      <defs>
-        {/* Gradasi 3D lembut untuk kepala putih */}
-        <radialGradient
-          id={headGradId}
-          cx="38%"
-          cy="28%"
-          r="72%"
-          fx="34%"
-          fy="22%"
-        >
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="68%" stopColor="#F0F2F5" />
-          <stop offset="100%" stopColor="#C8CED8" />
-        </radialGradient>
-
-        {/* Gradasi 3D lembut untuk bahu / tubuh */}
-        <radialGradient
-          id={bodyGradId}
-          cx="45%"
-          cy="25%"
-          r="80%"
-          fx="40%"
-          fy="18%"
-        >
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="60%" stopColor="#EAECEF" />
-          <stop offset="100%" stopColor="#BCC3CF" />
-        </radialGradient>
-
-        {/* Gradasi lengan melambai */}
-        <linearGradient
-          id={armGradId}
-          x1="0%"
-          y1="0%"
-          x2="100%"
-          y2="100%"
-        >
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="60%" stopColor="#E5E5E5" />
-          <stop offset="100%" stopColor="#B8C0CC" />
-        </linearGradient>
-
-        {/* Bayangan lembut di leher */}
-        <filter id={shadowId} x="-15%" y="-15%" width="130%" height="140%">
-          <feDropShadow
-            dx="0"
-            dy="6"
-            stdDeviation="6"
-            floodColor="#000000"
-            floodOpacity="0.22"
-          />
-        </filter>
-
-        {/* Pendar emas lembut */}
-        <radialGradient id={glowId} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#FCA311" stopOpacity="0.85" />
-          <stop offset="100%" stopColor="#FCA311" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-
-      {variant === "head" && (
+      <circle cx="29" cy="27" r="14" fill={bellFill} />
+      <circle cx="91" cy="27" r="14" fill={bellFill} />
+      <path
+        d="M34 94L25 107"
+        stroke="#14213D"
+        strokeWidth="6.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M86 94L95 107"
+        stroke="#14213D"
+        strokeWidth="6.5"
+        strokeLinecap="round"
+      />
+      <circle
+        cx="60"
+        cy="62"
+        r="39"
+        fill="#FFFFFF"
+        stroke="#14213D"
+        strokeWidth="6.5"
+      />
+      <path
+        d="M60 32V42H69"
+        stroke="#FCA311"
+        strokeWidth="5.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="38" cy="70" r="5" fill="#FF927B" />
+      <circle cx="82" cy="70" r="5" fill="#FF927B" />
+      {isFocus ? (
         <g>
-          {/* Bahu / tubuh bulat lembut */}
           <path
-            d="M36 202C36 142 78 108 136 108C194 108 236 142 236 202H36Z"
-            fill={`url(#${bodyGradId})`}
+            d="M41 59L51 62"
+            stroke="#14213D"
+            strokeWidth="4.8"
+            strokeLinecap="round"
           />
-          <ellipse
-            cx="132"
-            cy="118"
-            rx="48"
-            ry="12"
-            fill="#14213D"
-            opacity="0.16"
+          <path
+            d="M79 59L69 62"
+            stroke="#14213D"
+            strokeWidth="4.8"
+            strokeLinecap="round"
           />
-          {/* Lencana bulat dada */}
-          <circle
-            cx="192"
-            cy="152"
-            r="11"
-            stroke="#C7CDD6"
-            strokeWidth="2"
-            fill="#F5F5F5"
-          />
-          <circle
-            cx="192"
-            cy="152"
-            r="5"
-            fill={isFocus ? "#FCA311" : isPrayer ? "#14213D" : "#E5E5E5"}
+          <circle cx="46" cy="65" r="2.6" fill="#14213D" />
+          <circle cx="74" cy="65" r="2.6" fill="#14213D" />
+          <path
+            d="M52 76C56 79 64 79 68 76"
+            stroke="#14213D"
+            strokeWidth="4.5"
+            strokeLinecap="round"
           />
         </g>
-      )}
-
-      {/* Kepala oval / pill lembut */}
-      <g
-        transform={isIdle || isHappy ? "rotate(-6 130 71)" : undefined}
-        filter={`url(#${shadowId})`}
-      >
-        <rect
-          x="64"
-          y="26"
-          width="132"
-          height="90"
-          rx="45"
-          fill={`url(#${headGradId})`}
-        />
-        {/* Kilau cahaya atas kepala */}
-        <ellipse
-          cx="106"
-          cy="44"
-          rx="28"
-          ry="10"
-          fill="#FFFFFF"
-          opacity="0.88"
-          transform="rotate(-8 106 44)"
-        />
-
-        {/* Pipi emas lembut saat happy / prayer */}
-        {(isHappy || isPrayer) && (
-          <>
-            <ellipse
-              cx="88"
-              cy="84"
-              rx="10"
-              ry="5.5"
-              fill="#FCA311"
-              opacity={isPrayer ? "0.28" : "0.42"}
-            />
-            <ellipse
-              cx="172"
-              cy="84"
-              rx="10"
-              ry="5.5"
-              fill="#FCA311"
-              opacity={isPrayer ? "0.28" : "0.42"}
-            />
-          </>
-        )}
-
-        {/* Mata ikonik: dua titik bulat terhubung garis tipis */}
-        <g className={isPrayer ? "" : "mascot-blink"}>
-          {isPrayer ? (
-            <>
-              <path
-                d="M90 72C96 80 108 80 114 72"
-                stroke="#000000"
-                strokeWidth="4.5"
-                strokeLinecap="round"
-              />
-              <line
-                x1="114"
-                y1="72"
-                x2="146"
-                y2="72"
-                stroke="#000000"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                opacity="0.45"
-              />
-              <path
-                d="M146 72C152 80 164 80 170 72"
-                stroke="#000000"
-                strokeWidth="4.5"
-                strokeLinecap="round"
-              />
-            </>
-          ) : isHappy ? (
-            <>
-              <path
-                d="M91 74C96 63 108 63 113 74"
-                stroke="#000000"
-                strokeWidth="5"
-                strokeLinecap="round"
-              />
-              <line
-                x1="111"
-                y1="71"
-                x2="149"
-                y2="71"
-                stroke="#000000"
-                strokeWidth="3"
-                strokeLinecap="round"
-              />
-              <path
-                d="M147 74C152 63 164 63 169 74"
-                stroke="#000000"
-                strokeWidth="5"
-                strokeLinecap="round"
-              />
-            </>
-          ) : (
-            <>
-              <line
-                x1="100"
-                y1="71"
-                x2="160"
-                y2="71"
-                stroke="#000000"
-                strokeWidth={isFocus ? "4" : "3.2"}
-                strokeLinecap="round"
-              />
-              <circle
-                cx="100"
-                cy="71"
-                r={isFocus ? "10.5" : "10"}
-                fill="#000000"
-              />
-              <circle
-                cx="160"
-                cy="71"
-                r={isFocus ? "10.5" : "10"}
-                fill="#000000"
-              />
-              <circle cx="96.5" cy="67.5" r="2.2" fill="#FFFFFF" opacity="0.65" />
-              <circle cx="156.5" cy="67.5" r="2.2" fill="#FFFFFF" opacity="0.65" />
-              {isFocus && (
-                <>
-                  <path
-                    d="M89 55L110 60"
-                    stroke="#14213D"
-                    strokeWidth="3.5"
-                    strokeLinecap="round"
-                    opacity="0.8"
-                  />
-                  <path
-                    d="M171 55L150 60"
-                    stroke="#14213D"
-                    strokeWidth="3.5"
-                    strokeLinecap="round"
-                    opacity="0.8"
-                  />
-                </>
-              )}
-            </>
-          )}
-        </g>
-
-        {/* Pendar emas lembut saat focus */}
-        {isFocus && (
-          <circle cx="186" cy="40" r="10" fill={`url(#${glowId})`} />
-        )}
-      </g>
-
-      {/* Tangan bulat lembut sedang melambai */}
-      {variant === "head" && (
-        <g filter={`url(#${shadowId})`}>
+      ) : isPrayer ? (
+        <g>
           <path
-            d="M42 202C32 174 38 136 58 124C74 114 96 124 102 146C108 168 100 190 92 202H42Z"
-            fill={`url(#${armGradId})`}
+            d="M39 63C43 68 50 68 54 63"
+            stroke="#14213D"
+            strokeWidth="4.6"
+            strokeLinecap="round"
           />
-          <rect
-            x="40"
-            y="102"
-            width="13"
-            height="32"
-            rx="6.5"
-            transform="rotate(-24 40 102)"
-            fill={`url(#${armGradId})`}
+          <path
+            d="M66 63C70 68 77 68 81 63"
+            stroke="#14213D"
+            strokeWidth="4.6"
+            strokeLinecap="round"
           />
-          <rect
-            x="56"
-            y="95"
-            width="13"
-            height="34"
-            rx="6.5"
-            transform="rotate(-12 56 95)"
-            fill={`url(#${armGradId})`}
+          <path
+            d="M53 75C57 79 63 79 67 75"
+            stroke="#14213D"
+            strokeWidth="4.5"
+            strokeLinecap="round"
           />
-          <rect
-            x="72"
-            y="94"
-            width="13"
-            height="34"
-            rx="6.5"
-            transform="rotate(-2 72 94)"
-            fill={`url(#${armGradId})`}
+        </g>
+      ) : (
+        <g>
+          <path
+            d="M39 64C42 56 50 56 54 64"
+            stroke="#14213D"
+            strokeWidth="4.8"
+            strokeLinecap="round"
           />
-          <rect
-            x="84"
-            y="112"
-            width="15"
-            height="28"
-            rx="7.5"
-            transform="rotate(20 84 112)"
-            fill={`url(#${armGradId})`}
+          <path
+            d="M66 64C70 56 78 56 81 64"
+            stroke="#14213D"
+            strokeWidth="4.8"
+            strokeLinecap="round"
           />
-          <ellipse
-            cx="75"
-            cy="132"
-            rx="16"
-            ry="12"
-            fill="#E5E5E5"
-            opacity="0.55"
+          <path
+            d="M49 74C54 82 66 82 71 74"
+            stroke="#14213D"
+            strokeWidth="4.8"
+            strokeLinecap="round"
           />
         </g>
       )}
