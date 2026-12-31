@@ -1,8 +1,55 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import type { ParkingLotNote, PomodoroMode, TaskItem } from "@/types";
 import { FocusAudioCard, type MusicTrackItem } from "./FocusAudioCard";
+import { Mascot } from "./Mascot";
+
+/**
+ * Alarm lembut berbasis Web Audio API (4 putaran lonceng ~6,5 detik)
+ * agar user pasti notice saat waktu fokus / istirahat selesai, tanpa file MP3 tambahan.
+ */
+function playTimerAlarm() {
+  try {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext })
+        .webkitAudioContext;
+    const ctx = new AudioCtx();
+    const rounds = [0, 1.55, 3.1, 4.65];
+    const chime = [
+      { freq: 659.25, offset: 0.0 }, // E5
+      { freq: 783.99, offset: 0.18 }, // G5
+      { freq: 1046.5, offset: 0.36 }, // C6
+      { freq: 783.99, offset: 0.56 }, // G5
+    ];
+
+    rounds.forEach((base) => {
+      chime.forEach(({ freq, offset }) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = freq;
+        const start = ctx.currentTime + base + offset;
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(0.28, start + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.62);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.65);
+      });
+    });
+
+    return () => {
+      try {
+        void ctx.close();
+      } catch {}
+    };
+  } catch {
+    return () => {};
+  }
+}
 
 interface FocusPanelProps {
   task: TaskItem | null;
@@ -60,6 +107,63 @@ export function FocusPanel({
   };
 
   const [secondsLeft, setSecondsLeft] = useState(getDurationSec("focus"));
+  const [alarmModal, setAlarmModal] = useState<{
+    kind: "focus" | "break";
+    title: string;
+    message: string;
+    buttonLabel: string;
+  } | null>(null);
+  const stopAlarmRef = useRef<(() => void) | null>(null);
+
+  const stopAlarmSound = useCallback(() => {
+    stopAlarmRef.current?.();
+    stopAlarmRef.current = null;
+  }, []);
+
+  const triggerAlarm = useCallback(() => {
+    stopAlarmSound();
+    stopAlarmRef.current = playTimerAlarm();
+  }, [stopAlarmSound]);
+
+  useEffect(() => {
+    return () => stopAlarmSound();
+  }, [stopAlarmSound]);
+
+  const notifyTimerDone = useCallback(
+    (finishedMode: PomodoroMode) => {
+      const isFocus = finishedMode === "focus";
+      const modalData = isFocus
+        ? {
+            kind: "focus" as const,
+            title: "Waktu fokus selesai!",
+            message:
+              "Kerja bagus! Yuk istirahat sebentar, tarik napas, dan minum air putih dulu.",
+            buttonLabel: "Oke, istirahat dulu",
+          }
+        : {
+            kind: "break" as const,
+            title: "Istirahat selesai!",
+            message: "Yuk kembali pelan-pelan ke tugasmu. Aku temani.",
+            buttonLabel: "Siap lanjut",
+          };
+      setAlarmModal(modalData);
+      triggerAlarm();
+
+      if (
+        typeof window !== "undefined" &&
+        "Notification" in window &&
+        Notification.permission === "granted"
+      ) {
+        try {
+          new Notification(`Aturin · ${modalData.title}`, {
+            body: modalData.message,
+            requireInteraction: true,
+          });
+        } catch {}
+      }
+    },
+    [triggerAlarm]
+  );
 
   useEffect(() => {
     if (!isRunning) {
@@ -81,6 +185,7 @@ export function FocusPanel({
                 ? breakMinutes
                 : 15;
           onCompleteSession(task?.id ?? null, mode, minsDone);
+          notifyTimerDone(mode);
           if (mode === "focus") {
             const nextStreak = streak + 1;
             setStreak(nextStreak);
@@ -98,7 +203,7 @@ export function FocusPanel({
     }, 1000);
     return () => clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isRunning, mode, streak, focusMinutes, breakMinutes, task]);
+  }, [isRunning, mode, streak, focusMinutes, breakMinutes, task, notifyTimerDone]);
 
   const totalSec = getDurationSec(mode);
   const progress = Math.min(1, Math.max(0, 1 - secondsLeft / totalSec));
@@ -188,7 +293,11 @@ export function FocusPanel({
               {mm}:{ss}
             </span>
             <span className="mt-1 text-[11px] font-semibold text-[#5A657A] leading-tight">
-              {isRunning ? "Sedang fokus..." : "Siap kalau kamu siap"}
+              {isRunning
+                ? mode === "focus"
+                  ? "Sedang fokus..."
+                  : "Sedang istirahat..."
+                : "Siap kalau kamu siap"}
             </span>
           </div>
         </div>
@@ -235,7 +344,14 @@ export function FocusPanel({
 
         <p className="mt-3 text-[11px] font-medium text-[#5A657A]">
           {completedSessionsToday} sesi selesai · setelah 4 sesi, istirahat
-          panjang 15 menit
+          panjang 15 menit ·{" "}
+          <button
+            type="button"
+            onClick={() => notifyTimerDone(mode)}
+            className="font-bold text-[#14213D] underline hover:text-[#E08E05] cursor-pointer"
+          >
+            Tes alarm
+          </button>
         </p>
 
         {/* Kontrol tombol bersih */}
@@ -243,7 +359,19 @@ export function FocusPanel({
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
-              onClick={() => setIsRunning((r) => !r)}
+              onClick={() => {
+                setAlarmModal(null);
+                stopAlarmSound();
+                if (
+                  !isRunning &&
+                  typeof window !== "undefined" &&
+                  "Notification" in window &&
+                  Notification.permission === "default"
+                ) {
+                  void Notification.requestPermission().catch(() => {});
+                }
+                setIsRunning((r) => !r);
+              }}
               className="rounded-xl bg-[#14213D] py-2.5 text-xs font-extrabold text-[#FFFFFF] hover:bg-[#000000] active:scale-[0.98] transition cursor-pointer"
             >
               {isRunning
@@ -333,6 +461,41 @@ export function FocusPanel({
         compact={compact}
         forceStopSignal={forceStopAudioSignal}
       />
+
+      {/* Pop-up Pengingat Timer Selesai (gaya seragam dengan pop-up waktu salat) */}
+      {alarmModal && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-[#000000]/55 backdrop-blur-xs p-4">
+          <div className="w-full max-w-[380px] rounded-2xl bg-[#FFFFFF] border border-[#E5E7EB] shadow-2xl p-6 text-center">
+            <div className="flex justify-center mb-2">
+              <div className="rounded-full bg-[#FFF2D6] p-3">
+                <Mascot
+                  size={78}
+                  mood={alarmModal.kind === "focus" ? "happy" : "idle"}
+                />
+              </div>
+            </div>
+            <span className="inline-block rounded-full bg-[#FCA311] px-3 py-0.5 text-[10px] font-extrabold text-[#14213D]">
+              {alarmModal.kind === "focus" ? "Sesi selesai" : "Istirahat selesai"}
+            </span>
+            <h2 className="mt-2 text-2xl font-black text-[#14213D]">
+              {alarmModal.title}
+            </h2>
+            <p className="mt-2 text-xs sm:text-sm text-[#5A657A] leading-relaxed">
+              {alarmModal.message}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                stopAlarmSound();
+                setAlarmModal(null);
+              }}
+              className="mt-5 w-full rounded-xl bg-[#14213D] py-3 text-sm font-extrabold text-[#FFFFFF] hover:bg-[#000000] transition cursor-pointer"
+            >
+              {alarmModal.buttonLabel}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
